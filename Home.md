@@ -17,18 +17,16 @@
 ![在这里插入图片描述](https://img-blog.csdnimg.cn/20200416153310979.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3pldmluX3poZW5n,size_16,color_FFFFFF,t_70#pic_center)
 每一个服务的内部数据一致性仍然有本地事务来保证。但是面对整个业务流程上的事务应该如何保证呢？这就是在微服务架构下面临的挑战，如何保证在微服务中的数据一致性
 ## 常见分布式解决方案
-  **两阶段提交方案/XA方案**
+#### 两阶段提交方案/XA方案
 两阶段提交（Two-phase Commit，2PC），通过引入协调者（Coordinator）来协调参与者的行为，并最终决定这些参与者是否要真正执行事务。
 	 -  **准备阶段**
 协调者询问参与者事务是否执行成功，参与者发回事务执行结果。
 ![在这里插入图片描述](https://img-blog.csdnimg.cn/20200416155256164.jpg?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3pldmluX3poZW5n,size_16,color_FFFFFF,t_70#pic_center)
-   
- 	-  **提交阶段**
+  	-  **提交阶段**
  如果事务在每个参与者上都执行成功，事务协调者发送通知让参与者提交事务；否则，协调者发送通知让参与者回滚事务。**需要注意的是，在准备阶段，参与者执行了事务，但是还未提交。只有在提交阶段接收到协调者发来的通知后，才进行提交或者回滚**
 
 ![在这里插入图片描述](https://img-blog.csdnimg.cn/20200416155413309.jpg?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3pldmluX3poZW5n,size_16,color_FFFFFF,t_70#pic_center)
-
- - **补偿事务/TCC**
+#### 补偿事务/TCC
 TCC 其实就是采用的补偿机制，其核心思想是：针对每个操作，都要注册一个与其对应的确认和补偿（撤销）操作。它分为三个阶段：
  	- Try 阶段主要是对业务系统做检测及资源预留
  	- Confirm 阶段主要是对业务系统做确认提交，Try阶段执行成功并开始执行 Confirm阶段时，默认
